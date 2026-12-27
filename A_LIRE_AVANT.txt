@@ -1,0 +1,70 @@
+HACK-NEWS — NOTE DE PASSATION (A LIRE)
+======================================
+
+1) C'EST QUOI CE PROJET ?
+-------------------------
+- Laravel 12 + Livewire 4 (PHP 8.2+) + Vite / Tailwind CSS v4.
+- Site d'actualites cyber avec back-office admin.
+- Public :
+  - /            : articles publies + recherche en direct + filtre par categorie
+  - /article/{slug} : detail article + articles lies
+- Admin (protege par middleware "admin", champ users.is_admin) :
+  - /admin/login, /admin/dashboard
+  - CRUD articles (create/edit/index, statut draft/pending/published, image, SEO)
+  - Gestion categories / tags / sources
+  - POST /admin/logout
+
+Fichiers importants :
+- routes/web.php
+- app/Models/ (Article, Category, Tag, Source, User)
+- app/Http/Middleware/AdminMiddleware.php
+- bootstrap/app.php (alias middleware "admin")
+- database/migrations/ (schéma complet)
+- database/seeders/DatabaseSeeder.php (compte admin)
+- resources/views/components/ (composants Livewire single-file "⚡*.blade.php")
+- resources/views/layouts/app.blade.php
+
+NOTE : le prefixe "⚡" sur les fichiers Blade est la convention des composants
+Livewire 4 single-file (classe PHP + vue dans le meme fichier). C'est normal.
+
+
+2) CE QUI A ETE FAIT / COMPLETE
+-------------------------------
+- [FAIT] Migrations creees dans database/migrations :
+  users (avec is_admin), password_reset_tokens, sessions,
+  cache, cache_locks, jobs, job_batches, failed_jobs,
+  categories, sources, tags, articles, article_tag (pivot).
+- [FAIT] $fillable ajoute aux modeles Category, Source, Tag (+ cast is_active sur Source).
+- [FAIT] Seeder admin : database/seeders/DatabaseSeeder.php
+  -> email admin@hacknews.com / mot de passe password (is_admin = true).
+- [FAIT] public/storage (lien vers storage/app/public) present : php artisan storage:link.
+- [FAIT] README.md remplace par la documentation du projet.
+- [FAIT] .env exclu du ZIP partage (ne jamais le partager : il contient APP_KEY et la config locale).
+- [FAIT] Doublon "config - Copy/" supprime.
+- Verifie : php artisan migrate --seed et / + /admin/login repondent correctement.
+
+
+3) COMMENT LANCER CHEZ TOI
+--------------------------
+Prerequis : PHP 8.2+, Composer, Node.js/NPM, MySQL.
+
+1. Copier .env.example -> .env, configurer DB (DB_DATABASE=hack_news, etc.)
+2. composer install && npm install
+3. php artisan key:generate
+4. php artisan migrate --seed
+5. php artisan storage:link
+6. npm run dev (ou npm run build)
+7. php artisan serve
+
+-> Site  : http://127.0.0.1:8000
+-> Admin : http://127.0.0.1:8000/admin/login
+   (admin@hacknews.com / password — a changer avant mise en production)
+
+
+4) CE QUI RESTE (AMELIORATIONS OPTIONNELLES)
+--------------------------------------------
+- Changer le mot de passe admin du seeder.
+- Ajouter des donnees de demo (seeders/factories pour articles, categories, tags, sources).
+- Revoir les vues admin selon tes besoins (certains menus indiquent encore "Soon" dans
+  la sidebar de admin/articles/⚡index.blade.php alors que les pages existent).
+- Validation / autorisations plus fines, pagination cote accueil, tests automatises.
