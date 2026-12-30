@@ -19,6 +19,9 @@ new class extends Component
     ->where('status', 'published')
     ->whereNotNull('published_at')
     ->firstOrFail();
+
+    view()->share('title', ($this->article->meta_title ?: $this->article->title) . ' | HackNews');
+    view()->share('metaDescription', $this->article->meta_description ?: $this->article->excerpt);
 }
 
     public function with(): array
@@ -176,6 +179,11 @@ new class extends Component
         <p class="text-gray-500 text-sm">
             © {{ date('Y') }} Hack News. Stay Secure. Stay Informed.
         </p>
+        <nav class="flex justify-center gap-6 text-sm text-gray-400 mt-4">
+            <a href="{{ route('about') }}" class="hover:text-blue-400 transition">About</a>
+            <a href="{{ route('contact') }}" class="hover:text-blue-400 transition">Contact</a>
+            <a href="{{ route('privacy') }}" class="hover:text-blue-400 transition">Privacy Policy</a>
+        </nav>
     </footer>
 
 </div>

@@ -1,17 +1,26 @@
 <?php
 
 use Livewire\Component;
+use Livewire\WithPagination;
 use App\Models\Article;
 use App\Models\Category;
 
 new class extends Component
 {
+    use WithPagination;
+
     public $category = 'all';
     public $search = '';
 
     public function filterByCategory($slug)
     {
         $this->category = $slug;
+        $this->resetPage();
+    }
+
+    public function updatedSearch()
+    {
+        $this->resetPage();
     }
 
     public function with(): array
@@ -38,13 +47,19 @@ new class extends Component
             });
         }
 
-        $articles = $query->latest('published_at')->get();
+        $totalArticles = (clone $query)->count();
+        $featured = (clone $query)->latest('published_at')->first();
+
+        $articlesQuery = clone $query;
+        if ($featured) {
+            $articlesQuery->where('id', '!=', $featured->id);
+        }
 
         return [
             'categories' => Category::orderBy('name')->get(),
-            'featured' => $articles->first(),
-            'articles' => $articles->skip(1),
-            'totalArticles' => $articles->count(),
+            'featured' => $featured,
+            'articles' => $articlesQuery->latest('published_at')->paginate(9),
+            'totalArticles' => $totalArticles,
         ];
     }
 };
@@ -391,6 +406,10 @@ new class extends Component
 
             </div>
 
+            <div class="mt-10">
+                {{ $articles->links() }}
+            </div>
+
         @else
 
             @if($featured)
@@ -417,6 +436,12 @@ new class extends Component
             <p class="text-gray-500 text-sm">
                 © {{ date('Y') }} Hack News. All rights reserved.
             </p>
+
+            <nav class="flex gap-6 text-sm text-gray-400">
+                <a href="{{ route('about') }}" class="hover:text-blue-400 transition">About</a>
+                <a href="{{ route('contact') }}" class="hover:text-blue-400 transition">Contact</a>
+                <a href="{{ route('privacy') }}" class="hover:text-blue-400 transition">Privacy Policy</a>
+            </nav>
 
             <p class="text-cyan-400 text-sm">
                 Stay Secure. Stay Informed.

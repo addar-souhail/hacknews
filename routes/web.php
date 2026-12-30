@@ -75,3 +75,19 @@ Route::livewire('/', 'home')
 // Article Details
 Route::livewire('/article/{slug}', 'article.show')
     ->name('article.show');
+
+// Static public pages
+Route::view('/about', 'pages.about', [
+    'title' => 'About | HackNews',
+    'metaDescription' => 'About HackNews: practical cybersecurity news and guides, written clearly for everyday readers.',
+])->name('about');
+
+Route::view('/contact', 'pages.contact', [
+    'title' => 'Contact | HackNews',
+    'metaDescription' => 'Contact HackNews with corrections, tips and questions.',
+])->name('contact');
+
+Route::view('/privacy', 'pages.privacy', [
+    'title' => 'Privacy Policy | HackNews',
+    'metaDescription' => 'How HackNews handles visitor data, cookies, analytics and advertising.',
+])->name('privacy');
